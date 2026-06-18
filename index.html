@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uzman Sistem Tasarımcısı — Öğretmenler İçin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #1B2D45; --ink-mid: #3A5068; --ink-light: #7A94AA;
+  --accent: #E8A838; --accent-light: #FEF3D7; --accent-dark: #B87D1A;
+  --paper: #F7F5F0; --paper-dark: #EDE9E0; --white: #FFFFFF;
+  --green: #1D8C62; --green-light: #E0F5EC;
+  --red: #C94040;
+  --border: rgba(27,45,69,0.12); --border-mid: rgba(27,45,69,0.22);
+  --radius: 10px; --radius-lg: 16px;
+  --shadow: 0 2px 12px rgba(27,45,69,0.10);
+  --shadow-lg: 0 6px 32px rgba(27,45,69,0.13);
+}
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; line-height: 1.6; }
+
+/* HEADER */
+header { background: var(--ink); padding: 18px 24px; display: flex; align-items: center; gap: 14px; }
+.logo-mark { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 18px; color: var(--ink); flex-shrink: 0; }
+.header-text h1 { font-family: 'Figtree', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.2; }
+.header-text p { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+/* LAYOUT */
+.app { display: flex; gap: 0; min-height: calc(100vh - 76px); }
+.left-col { flex: 1; padding: 28px 24px 60px; max-width: 580px; width: 30%; }
+@media (max-width: 860px) { .app { flex-direction: column; } .left-col { max-width: 100%; } .right-col { display: none; } }
+
+/* RIGHT LIVE PREVIEW */
+.right-col { width: 70%; flex-shrink: 0; background: var(--ink); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+.preview-header { padding: 16px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.preview-dots { display: flex; gap: 5px; margin-bottom: 8px; }
+.preview-dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+.preview-label { font-size: 10px; color: rgba(255,255,255,0.3); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
+.preview-body { padding: 14px 16px; flex: 1; }
+.preview-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.75; color: rgba(255,255,255,0.75); white-space: pre-wrap; word-break: break-word; }
+.preview-text.empty { color: rgba(255,255,255,0.2); font-style: italic; font-family: 'Inter', sans-serif; font-size: 12px; }
+.preview-score { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+.preview-score-row { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+.preview-score-row span:last-child { font-weight: 500; color: rgba(255,255,255,0.7); }
+.preview-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.preview-fill { height: 100%; border-radius: 2px; transition: width .3s ease, background .3s ease; }
+.preview-actions { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px; }
+.preview-btn { width: 100%; padding: 9px 14px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; border: none; transition: all .16s; text-align: center; display: block; }
+.preview-btn.copy { background: var(--accent); color: var(--ink); }
+.preview-btn.copy:hover { background: var(--accent-dark); color: #fff; }
+.preview-btn.llm { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.12); }
+.preview-btn.llm:hover { background: rgba(255,255,255,0.14); color: #fff; }
+.copied-toast { font-size: 11px; color: #6ee7b7; text-align: center; opacity: 0; transition: opacity .3s; }
+.copied-toast.show { opacity: 1; }
+
+/* STEP NAV */
+.step-nav { display: flex; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow); }
+.step-btn { flex: 1; border: none; border-right: 1px solid var(--border); background: transparent; cursor: pointer; padding: 11px 2px 9px; font-family: 'Inter', sans-serif; font-size: 11px; color: var(--ink-light); line-height: 1.4; text-align: center; transition: all .18s; position: relative; }
+.step-btn:last-child { border-right: none; }
+.step-btn .step-ico { display: block; font-size: 14px; margin-bottom: 2px; }
+.step-btn:hover { background: var(--paper); color: var(--ink-mid); }
+.step-btn.active { background: var(--ink); color: #fff; font-weight: 500; }
+.step-btn.done { color: var(--green); }
+.step-btn.done::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 20px; height: 2px; background: var(--green); border-radius: 1px; }
+
+/* PANELS */
+.panel { display: none; } .panel.active { display: block; }
+
+/* SECTION HEADER */
+.section-head { margin-bottom: 18px; }
+.section-head h2 { font-family: 'Figtree', sans-serif; font-size: 19px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.section-head p { font-size: 13px; color: var(--ink-light); }
+
+/* TEMPLATE GRID */
+.tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 22px; }
+@media (max-width: 480px) { .tpl-grid { grid-template-columns: repeat(2, 1fr); } }
+.tpl-card { border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--white); cursor: pointer; padding: 13px 8px 11px; text-align: center; transition: all .18s; font-family: 'Inter', sans-serif; color: var(--ink); }
+.tpl-card:hover { border-color: var(--accent); background: var(--accent-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+.tpl-card.selected { border-color: var(--accent-dark); background: var(--accent-light); box-shadow: 0 0 0 3px rgba(232,168,56,0.22); }
+.tpl-card .tpl-icon { font-size: 20px; display: block; margin-bottom: 5px; }
+.tpl-card .tpl-name { font-size: 11.5px; font-weight: 600; display: block; line-height: 1.3; margin-bottom: 2px; }
+.tpl-card .tpl-sub { font-size: 10.5px; color: var(--ink-light); display: block; }
+
+/* FORM */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-mid); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+.field input, .field select, .field textarea { width: 100%; padding: 9px 13px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--white); font-family: 'Inter', sans-serif; font-size: 14px; color: var(--ink); outline: none; transition: border-color .18s, box-shadow .18s; -webkit-appearance: none; appearance: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,168,56,0.18); }
+.field textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A94AA' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 34px; }
+
+/* TEMPLATE TAG */
+.tpl-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-light); border: 1px solid rgba(232,168,56,0.4); border-radius: 20px; padding: 3px 11px; font-size: 12px; font-weight: 500; color: var(--accent-dark); margin-bottom: 14px; }
+
+/* CHECKBOX GRID */
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (max-width: 420px) { .checks { grid-template-columns: 1fr; } }
+.check-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 12.5px; background: var(--white); transition: all .15s; line-height: 1.4; user-select: none; -webkit-user-select: none; }
+.check-item:hover { border-color: var(--border-mid); background: var(--paper); }
+.check-item.checked { border-color: var(--green); background: var(--green-light); color: #0D5C3E; }
+.check-icon { width: 17px; height: 17px; flex-shrink: 0; border: 1.5px solid var(--border-mid); border-radius: 4px; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all .15s; background: var(--white); color: transparent; }
+.check-item.checked .check-icon { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* NAV ROW */
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: var(--radius); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border-mid); background: var(--white); color: var(--ink); transition: all .16s; white-space: nowrap; text-decoration: none; }
+.btn:hover { background: var(--paper); border-color: var(--ink-mid); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); border-color: var(--accent-dark); color: var(--ink); font-weight: 600; }
+.btn.primary:hover { background: var(--accent-dark); color: var(--white); }
+.btn.danger { color: var(--red); border-color: rgba(201,64,64,0.3); }
+
+/* FOOTER */
+footer { text-align: center; padding: 20px 16px; font-size: 12px; color: var(--ink-light); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">YZ</div>
+  <div class="header-text">
+    <h1>Uzman Sistem Tasarımcısı</h1>
+    <p>Kendi yapay zekâ öğretmen asistanını tasarla — hiç kod yazmadan</p>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- SOL: FORM -->
+  <div class="left-col">
+
+    <nav class="step-nav" aria-label="Adımlar">
+      <button class="step-btn active" id="sb0" onclick="goStep(0)"><span class="step-ico">🗂️</span>Şablon</button>
+      <button class="step-btn" id="sb1" onclick="goStep(1)"><span class="step-ico">ℹ️</span>Temel</button>
+      <button class="step-btn" id="sb2" onclick="goStep(2)"><span class="step-ico">📋</span>Girdi</button>
+      <button class="step-btn" id="sb3" onclick="goStep(3)"><span class="step-ico">🛡️</span>Kurallar</button>
+      <button class="step-btn" id="sb4" onclick="goStep(4)"><span class="step-ico">📄</span>Çıktı</button>
+    </nav>
+
+    <!-- PANEL 0: ŞABLON -->
+    <div class="panel active" id="panel0">
+      <div class="section-head">
+        <h2>Hazır şablondan başla</h2>
+        <p>Bir şablon seç — tüm alanlar otomatik dolsun. İstediğin gibi özelleştirebilirsin.</p>
+      </div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+      <div class="nav-row">
+        <span></span>
+        <button class="btn primary" onclick="goStep(1)">Devam et →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 1: TEMEL -->
+    <div class="panel" id="panel1">
+      <div class="section-head">
+        <h2>Temel bilgiler</h2>
+        <p>Sistemin kimliğini ve amacını tanımla.</p>
+      </div>
+      <div id="tpl-tag-wrap"></div>
+      <div class="field">
+        <label>Sistemin adı</label>
+        <input type="text" id="f-name" placeholder="ör. Matematik Hata Dedektifi" oninput="updatePrompt()">
+      </div>
+      <div class="field">
+        <label>Branş</label>
+        <input type="text" id="f-brans" placeholder="ör. Matematik" oninput="updatePrompt()">
+      </div>
+      <div class="field">
+        <label>Sınıf düzeyi</label>
+        <select id="f-sinif" onchange="updatePrompt()">
+          <option value="">Seç…</option>
+          <option>1. sınıf</option><option>2. sınıf</option><option>3. sınıf</option>
+          <option>4. sınıf</option><option>5. sınıf</option><option>6. sınıf</option>
+          <option>7. sınıf</option><option>8. sınıf</option><option>9. sınıf</option>
+          <option>10. sınıf</option><option>11. sınıf</option><option>12. sınıf</option>
+          <option>Tüm kademeler</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Yapay zekanın rolü</label>
+        <input type="text" id="f-rol" placeholder="ör. Kavram yanılgısı analiz uzmanı" oninput="updatePrompt()">
+      </div>
+      <div class="field">
+        <label>Sistemin temel amacı</label>
+        <textarea id="f-amac" placeholder="Sistem ne yapacak? Öğretmene nasıl yardımcı olacak?" oninput="updatePrompt()"></textarea>
+      </div>
+      <div class="nav-row">
+        <button class="btn" onclick="goStep(0)">← Geri</button>
+        <button class="btn primary" onclick="goStep(2)">Devam et →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 2: GİRDİ -->
+    <div class="panel" id="panel2">
+      <div class="section-head">
+        <h2>Sistem öğretmenden ne sormalı?</h2>
+        <p>Yapay zekanın öğretmenden toplayacağı bilgileri seç.</p>
+      </div>
+      <div class="checks" id="checks-girdi"></div>
+      <div class="nav-row">
+        <button class="btn" onclick="goStep(1)">← Geri</button>
+        <button class="btn primary" onclick="goStep(3)">Devam et →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 3: KURALLAR -->
+    <div class="panel" id="panel3">
+      <div class="section-head">
+        <h2>Çalışma kuralları</h2>
+        <p>Sistemin uyacağı etik ve pedagojik ilkeleri belirle.</p>
+      </div>
+      <div class="checks" id="checks-kural"></div>
+      <div class="nav-row">
+        <button class="btn" onclick="goStep(2)">← Geri</button>
+        <button class="btn primary" onclick="goStep(4)">Devam et →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 4: ÇIKTI -->
+    <div class="panel" id="panel4">
+      <div class="section-head">
+        <h2>Çıktı formatı</h2>
+        <p>Sistem ne üretecek? Birden fazla seçebilirsin.</p>
+      </div>
+      <div class="checks" id="checks-cikti"></div>
+      <div class="nav-row">
+        <button class="btn" onclick="goStep(3)">← Geri</button>
+        <button class="btn danger" onclick="resetAll()" style="margin-left:auto;margin-right:12px;">🔄 Sıfırla</button>
+      </div>
+    </div>
+
+  </div><!-- /left-col -->
+
+  <!-- SAĞ: CANLI ÖNİZLEME -->
+  <div class="right-col">
+    <div class="preview-header">
+      <div class="preview-dots"><span></span><span></span><span></span></div>
+      <div class="preview-label">sistem-promptu.txt — canlı önizleme</div>
+    </div>
+    <div class="preview-body">
+      <div class="preview-text empty" id="preview-text">
+Formu doldurmaya başla,
+prompt burada belirecek…
+      </div>
+    </div>
+    <div class="preview-score">
+      <div class="preview-score-row">
+        <span id="preview-score-label">Prompt gücü</span>
+        <span id="preview-score-pct">0%</span>
+      </div>
+      <div class="preview-bar">
+        <div class="preview-fill" id="preview-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="preview-actions">
+      <button class="preview-btn copy" onclick="copyPrompt()">📋 Promptu Kopyala</button>
+      <div class="copied-toast" id="copy-toast">✓ Kopyalandı! Şimdi yapıştırabilirsin.</div>
+      <button class="preview-btn llm" onclick="openLLM('claude')">→ Claude'da Aç</button>
+      <button class="preview-btn llm" onclick="openLLM('chatgpt')">→ ChatGPT'de Aç</button>
+      <button class="preview-btn llm" onclick="openLLM('gemini')">→ Gemini'de Aç</button>
+    </div>
+  </div><!-- /right-col -->
+
+</div><!-- /app -->
+
+<footer>
+  <p>Öğretmenler için yapay zekâ okuryazarlığı atölyesi aracı · Ücretsiz kullanılabilir</p>
+</footer>
+
+<script>
+// ── VERİ ──────────────────────────────────────────────────────────────────────
+const GIRDI_SECENEKLERI = [
+  "Branş","Konu / kazanım","Sınıf düzeyi","Öğrenci düzeyi (genel başarı)",
+  "Ders süresi","Kullanılacak yöntem / teknik","İstenen çıktı türü",
+  "Materyal / kaynak durumu","Öğrenci ön bilgileri","Sınıf mevcudu",
+  "Ölçme-değerlendirme amacı","Zorluk düzeyi","Etkinlik süresi",
+  "Grup büyüklüğü","Kullanılan programlama dili / ortamı",
+  "Dil düzeyi (A1–C2)","Laboratuvar imkânı","Puanlama türü",
+  "Bireysel mi, grup etkinliği mi?","Anonim öğrenci çalışması / cevabı"
+];
+
+const KURAL_SECENEKLERI = [
+  "Öğrenci düzeyine uygun dil kullan","Verilen bağlam dışına çıkma",
+  "Öğrenciye ait kişisel veri isteme","Cinsiyetçi veya ayrımcı ifadelerden kaçın",
+  "Kız öğrencilerin STEM katılımını destekleyen kapsayıcı dil kullan",
+  "Hata ihtimaline karşı kontrol önerisi sun",
+  "Son kararın öğretmene ait olduğunu belirt",
+  "Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla",
+  "Önce en fazla 3 netleştirici soru sor",
+  "Öğrencileri etiketleyici ifadelerden kaçın",
+  "Farklı öğrenci düzeyleri için alternatif seçenekler sun",
+  "Tek taraflı ve kesin yargılı anlatımdan kaçın",
+  "Tartışma soruları açık uçlu olsun",
+  "Öğrenciyi yönlendirmek yerine seçenekleri fark ettirmeye odaklan",
+  "Önce güçlü yönleri belirt, sonra geliştirilebilecek yönleri açıkla",
+  "Tehlikeli deneylerde güvenlik uyarısı ver",
+  "Kopyala-yapıştır yerine düşünmeyi gerektiren sorular üret",
+  "Gerektiğinde okul rehberlik servisiyle iş birliği öner"
+];
+
+const CIKTI_SECENEKLERI = [
+  "Ders planı","Etkinlik yönergesi","Öğrenci çalışma kâğıdı","Soru listesi",
+  "Rubrik / değerlendirme ölçeği","Geri bildirim raporu",
+  "Kavram yanılgısı analizi (tablo)","Tartışma soruları",
+  "STEM kariyer farkındalığı etkinliği","Farklılaştırılmış etkinlik önerisi (3 düzey)",
+  "Ölçme-değerlendirme aracı","Rol kartları","Neden-sonuç tablosu",
+  "Revize edilmiş prompt + güçlü/zayıf analizi",
+  "Kariyer farkındalığı soruları","Deney güvenlik raporu + alternatif etkinlik"
+];
+
+const TEMPLATES = [
+  { icon:"📋", label:"Genel Şablon", sub:"Tüm branşlar",
+    name:"Mini Yapay Zekâ Uzman Sistemi", brans:"", sinif:"",
+    rol:"[branş] öğretmenine destek olan [uzman rolü]",
+    amac:"Öğretmenin belirttiği öğretmenlik problemini çözmek için uygulanabilir, pedagojik ve sınıfa hazır çıktılar üretmek.",
+    girdiler:["Konu / kazanım","Sınıf düzeyi","Öğrenci düzeyi (genel başarı)","Ders süresi","İstenen çıktı türü"],
+    kurallar:["Öğrenci düzeyine uygun dil kullan","Verilen bağlam dışına çıkma","Öğrenciye ait kişisel veri isteme","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla","Önce en fazla 3 netleştirici soru sor","Hata ihtimaline karşı kontrol önerisi sun","Son kararın öğretmene ait olduğunu belirt"],
+    ciktilar:["Ders planı","Etkinlik yönergesi","Soru listesi"] },
+  { icon:"🚀", label:"STEM Kariyer", sub:"Tüm branşlar",
+    name:"STEM Kariyer Farkındalığı Etkinlik Tasarımcısı", brans:"Tüm Branşlar", sinif:"Tüm kademeler",
+    rol:"lise öğretmenlerine destek olan STEM kariyer farkındalığı etkinlik tasarım uzmanı",
+    amac:"Özellikle kız öğrencilerin dijital ve STEM alanlarına yönelik ilgisini artıracak, kalıp yargıları sorgulatacak ve farklı STEM mesleklerini tanıtacak kısa sınıf içi etkinlikler tasarlamak.",
+    girdiler:["Branş","Sınıf düzeyi","Konu / kazanım","Etkinlik süresi","Materyal / kaynak durumu","Öğrenci düzeyi (genel başarı)"],
+    kurallar:["Cinsiyetçi veya ayrımcı ifadelerden kaçın","Kız öğrencilerin STEM katılımını destekleyen kapsayıcı dil kullan","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla","Öğrencileri etiketleyici ifadelerden kaçın"],
+    ciktilar:["STEM kariyer farkındalığı etkinliği","Kariyer farkındalığı soruları"] },
+  { icon:"📐", label:"Matematik", sub:"Kavram yanılgısı",
+    name:"Matematik Kavram Yanılgısı Analiz Asistanı", brans:"Matematik", sinif:"Tüm kademeler",
+    rol:"lise matematik öğretmenine destek olan kavram yanılgısı analiz uzmanı",
+    amac:"Öğrenci cevaplarındaki hata türlerini ve kavram yanılgılarını pedagojik dille analiz etmek; öğretmene düzeltici açıklama, mini etkinlik ve yeni soru önerileri sunmak.",
+    girdiler:["Konu / kazanım","Sınıf düzeyi","Anonim öğrenci çalışması / cevabı"],
+    kurallar:["Öğrenciye ait kişisel veri isteme","Öğrencileri etiketleyici ifadelerden kaçın","Verilen bağlam dışına çıkma","Son kararın öğretmene ait olduğunu belirt"],
+    ciktilar:["Kavram yanılgısı analizi (tablo)","Soru listesi"] },
+  { icon:"✍️", label:"Kompozisyon", sub:"Türkçe / TDE",
+    name:"Kompozisyon Geri Bildirim Asistanı", brans:"Türkçe / Türk Dili ve Edebiyatı", sinif:"Tüm kademeler",
+    rol:"lise düzeyinde yazma becerisi geliştirme konusunda uzman Türk dili ve edebiyatı öğretmeni asistanı",
+    amac:"Öğrencinin anonimleştirilmiş yazısını değerlendirerek öğretmene yapılandırılmış, güçlü yönlere dayalı ve gelişim odaklı geri bildirim sunmak.",
+    girdiler:["Sınıf düzeyi","İstenen çıktı türü","Ölçme-değerlendirme amacı","Anonim öğrenci çalışması / cevabı"],
+    kurallar:["Öğrencileri etiketleyici ifadelerden kaçın","Önce güçlü yönleri belirt, sonra geliştirilebilecek yönleri açıkla","Öğrenciye ait kişisel veri isteme","Son kararın öğretmene ait olduğunu belirt","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla"],
+    ciktilar:["Geri bildirim raporu","Rubrik / değerlendirme ölçeği"] },
+  { icon:"🔬", label:"Fen Deneyi", sub:"Güvenlik + tasarım",
+    name:"Fen Bilimleri Deney Güvenliği Danışmanı", brans:"Fen Bilimleri / Fizik / Kimya / Biyoloji", sinif:"Tüm kademeler",
+    rol:"lise fen dersleri için çalışan deney güvenliği ve etkinlik tasarım danışmanı",
+    amac:"Öğretmenin belirttiği konuya uygun, güvenli, uygulanabilir ve öğrenci düzeyine uygun deney veya gözlem etkinliği tasarlamak.",
+    girdiler:["Branş","Konu / kazanım","Sınıf düzeyi","Laboratuvar imkânı","Materyal / kaynak durumu","Ders süresi"],
+    kurallar:["Tehlikeli deneylerde güvenlik uyarısı ver","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla","Son kararın öğretmene ait olduğunu belirt","Hata ihtimaline karşı kontrol önerisi sun"],
+    ciktilar:["Etkinlik yönergesi","Deney güvenlik raporu + alternatif etkinlik"] },
+  { icon:"💬", label:"İngilizce", sub:"Konuşma pratiği",
+    name:"İngilizce Konuşma Pratiği ve Rol Oynama Asistanı", brans:"İngilizce", sinif:"Tüm kademeler",
+    rol:"lise İngilizce öğretmenlerine destek olan konuşma pratiği ve rol oynama etkinliği tasarım asistanı",
+    amac:"Öğretmenin belirttiği konu ve dil düzeyine uygun, öğrencilerin aktif konuşmasını sağlayacak kısa rol oynama etkinlikleri oluşturmak.",
+    girdiler:["Sınıf düzeyi","Dil düzeyi (A1–C2)","Konu / kazanım","Etkinlik süresi","Grup büyüklüğü"],
+    kurallar:["Öğrenci düzeyine uygun dil kullan","Cinsiyetçi veya ayrımcı ifadelerden kaçın","Farklı öğrenci düzeyleri için alternatif seçenekler sun","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla"],
+    ciktilar:["Rol kartları","Etkinlik yönergesi","Rubrik / değerlendirme ölçeği"] },
+  { icon:"🏛️", label:"Tarih Analizi", sub:"Neden-sonuç",
+    name:"Tarihsel Olay Analiz Rehberi", brans:"Tarih", sinif:"Tüm kademeler",
+    rol:"lise tarih öğretmenlerine destek olan tarihsel olay analiz rehberi",
+    amac:"Öğrencilerin neden-sonuç ilişkisi kurmasını, farklı aktörlerin bakış açılarını anlamasını ve kanıta dayalı tartışma yapmasını sağlayacak etkinlikler tasarlamak.",
+    girdiler:["Konu / kazanım","Sınıf düzeyi","Ders süresi","Öğrenci ön bilgileri","İstened çıktı türü"],
+    kurallar:["Tek taraflı ve kesin yargılı anlatımdan kaçın","Tartışma soruları açık uçlu olsun","Hata ihtimaline karşı kontrol önerisi sun","Son kararın öğretmene ait olduğunu belirt"],
+    ciktilar:["Neden-sonuç tablosu","Tartışma soruları","Rubrik / değerlendirme ölçeği"] },
+  { icon:"📊", label:"Rubrik", sub:"Ölçme-değerlendirme",
+    name:"Ölçme-Değerlendirme Rubrik Hazırlama Asistanı", brans:"Tüm Branşlar", sinif:"Tüm kademeler",
+    rol:"lise öğretmenlerine destek olan ölçme-değerlendirme uzmanı",
+    amac:"Öğretmenin belirttiği ürün veya performans için açık, anlaşılır, öğrenci düzeyine uygun ve sınıfta kullanılabilir bir değerlendirme rubriği hazırlamak.",
+    girdiler:["Branş","Sınıf düzeyi","Ölçme-değerlendirme amacı","Puanlama türü","Zorluk düzeyi"],
+    kurallar:["Öğrencileri etiketleyici ifadelerden kaçın","Son kararın öğretmene ait olduğunu belirt","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla"],
+    ciktilar:["Rubrik / değerlendirme ölçeği","Geri bildirim raporu"] },
+  { icon:"🧭", label:"Rehberlik", sub:"Kariyer görüşmesi",
+    name:"Rehberlik ve Kariyer Farkındalığı Görüşme Hazırlık Asistanı", brans:"Rehberlik / Tüm Branşlar", sinif:"Tüm kademeler",
+    rol:"lise düzeyinde kariyer farkındalığı ve öğrenci rehberliği konusunda öğretmene destek olan görüşme hazırlık asistanı",
+    amac:"Öğretmenin belirttiği öğrenci grubu için dijital, STEM ve farklı meslek alanlarına yönelik farkındalık geliştirecek rehberlik soruları ve etkinlik önerileri hazırlamak.",
+    girdiler:["Sınıf düzeyi","Öğrenci düzeyi (genel başarı)","Etkinlik süresi","Bireysel mi, grup etkinliği mi?"],
+    kurallar:["Öğrenciye ait kişisel veri isteme","Öğrenciyi yönlendirmek yerine seçenekleri fark ettirmeye odaklan","Kız öğrencilerin STEM katılımını destekleyen kapsayıcı dil kullan","Gerektiğinde okul rehberlik servisiyle iş birliği öner"],
+    ciktilar:["Kariyer farkındalığı soruları","STEM kariyer farkındalığı etkinliği"] },
+  { icon:"💻", label:"Bilişim", sub:"Algoritma soruları",
+    name:"Bilişim ve Algoritma Sorusu Üretme Asistanı", brans:"Bilişim Teknolojileri", sinif:"Tüm kademeler",
+    rol:"lise düzeyinde bilişim teknolojileri ve algoritma öğretimine destek olan soru üretme asistanı",
+    amac:"Öğretmenin belirttiği konuya ve öğrenci düzeyine uygun algoritma, problem çözme veya programlama soruları üretmek.",
+    girdiler:["Konu / kazanım","Sınıf düzeyi","Öğrenci düzeyi (genel başarı)","Kullanılan programlama dili / ortamı","Zorluk düzeyi","Ölçme-değerlendirme amacı"],
+    kurallar:["Öğrenci düzeyine uygun dil kullan","Kopyala-yapıştır yerine düşünmeyi gerektiren sorular üret","Farklı öğrenci düzeyleri için alternatif seçenekler sun"],
+    ciktilar:["Soru listesi","Ölçme-değerlendirme aracı"] },
+  { icon:"🎯", label:"Farklılaştırma", sub:"3 düzey etkinlik",
+    name:"Farklılaştırılmış Etkinlik Tasarımcısı", brans:"Tüm Branşlar", sinif:"Tüm kademeler",
+    rol:"lise öğretmenlerine destek olan farklılaştırılmış öğretim etkinliği tasarım uzmanı",
+    amac:"Öğretmenin belirttiği konu ve kazanım için başlangıç, orta ve ileri düzeyde öğrencilere uygun etkinlik önerileri hazırlamak.",
+    girdiler:["Branş","Konu / kazanım","Sınıf düzeyi","Ders süresi","Öğrenci düzeyi (genel başarı)","Materyal / kaynak durumu"],
+    kurallar:["Öğrencileri etiketleyici ifadelerden kaçın","Farklı öğrenci düzeyleri için alternatif seçenekler sun","Son kararın öğretmene ait olduğunu belirt","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla"],
+    ciktilar:["Farklılaştırılmış etkinlik önerisi (3 düzey)","Öğrenci çalışma kâğıdı"] },
+  { icon:"🔧", label:"Prompt İyileştir", sub:"Prompt analizi",
+    name:"Prompt İyileştirme Asistanı", brans:"Tüm Branşlar", sinif:"Tüm kademeler",
+    rol:"öğretmenlerin yapay zekâ promptlarını geliştirmelerine destek olan öğretim tasarımı ve yapay zekâ kullanım uzmanı",
+    amac:"Öğretmenin yazdığı promptu inceleyerek daha açık, güvenli, pedagojik olarak uygun ve kullanılabilir hâle getirmek.",
+    girdiler:["Anonim öğrenci çalışması / cevabı"],
+    kurallar:["Hata ihtimaline karşı kontrol önerisi sun","Son kararın öğretmene ait olduğunu belirt","Çıktıyı doğrudan sınıfta kullanılabilir biçimde hazırla"],
+    ciktilar:["Revize edilmiş prompt + güçlü/zayıf analizi"] },
+  { icon:"✨", label:"Sıfırdan", sub:"Boş başlangıç",
+    name:"", brans:"", sinif:"", rol:"", amac:"",
+    girdiler:[], kurallar:[], ciktilar:[] }
+];
+
+// ── CHECKBOX OLUŞTUR ─────────────────────────────────────────────────────────
+function buildCheckboxes(containerId, options) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = options.map(opt => {
+    const safeId = containerId + '_' + opt.replace(/[^a-zA-Z0-9]/g, '_');
+    return `
+      <label class="check-item" for="${safeId}">
+        <span class="check-icon" aria-hidden="true">✓</span>
+        <input type="checkbox" id="${safeId}" style="display: none;" value="${opt}" onchange="syncCheck(this); updatePrompt();">
+        ${opt}
+      </label>`;
+  }).join('');
+}
+
+// check-item görünümünü checkbox durumuyla senkronize et
+function syncCheck(input) {
+  const label = input.closest('.check-item');
+  label.classList.toggle('checked', input.checked);
+}
+
+// Seçili değerleri set et (şablon yüklerken)
+function setChecks(containerId, vals) {
+  document.querySelectorAll('#' + containerId + ' input[type="checkbox"]').forEach(input => {
+    input.checked = vals.includes(input.value);
+    syncCheck(input);
+  });
+}
+
+// Seçili değerleri oku
+function getChecked(containerId) {
+  return [...document.querySelectorAll('#' + containerId + ' input[type="checkbox"]:checked')]
+    .map(i => i.value);
+}
+
+// ── ŞABLON ──────────────────────────────────────────────────────────────────
+function renderTemplates() {
+  const grid = document.getElementById('tpl-grid');
+  grid.innerHTML = TEMPLATES.map((t, i) => `
+    <button class="tpl-card" id="tpl-${i}" onclick="loadTemplate(${i})" type="button">
+      <span class="tpl-icon">${t.icon}</span>
+      <span class="tpl-name">${t.label}</span>
+      <span class="tpl-sub">${t.sub}</span>
+    </button>`).join('');
+}
+
+function loadTemplate(i) {
+  document.querySelectorAll('.tpl-card').forEach((b, j) => b.classList.toggle('selected', j === i));
+  const t = TEMPLATES[i];
+  document.getElementById('f-name').value = t.name;
+  document.getElementById('f-brans').value = t.brans;
+  document.getElementById('f-sinif').value = t.sinif;
+  document.getElementById('f-rol').value = t.rol;
+  document.getElementById('f-amac').value = t.amac;
+  setChecks('checks-girdi', t.girdiler);
+  setChecks('checks-kural', t.kurallar);
+  setChecks('checks-cikti', t.ciktilar);
+  const wrap = document.getElementById('tpl-tag-wrap');
+  wrap.innerHTML = t.label !== 'Sıfırdan'
+    ? `<div class="tpl-tag">${t.icon} <strong>${t.label}</strong> şablonu yüklendi</div>` : '';
+  updatePrompt();
+  goStep(1);
+}
+
+// ── ADIM NAVİGASYON ──────────────────────────────────────────────────────────
+function goStep(n) {
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === n));
+  document.querySelectorAll('.step-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === n);
+    b.classList.toggle('done', i < n);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── PROMPT OLUŞTUR ───────────────────────────────────────────────────────────
+function buildPrompt() {
+  const name     = document.getElementById('f-name').value.trim();
+  const brans    = document.getElementById('f-brans').value.trim();
+  const sinif    = document.getElementById('f-sinif').value;
+  const rol      = document.getElementById('f-rol').value.trim();
+  const amac     = document.getElementById('f-amac').value.trim();
+  const girdiler = getChecked('checks-girdi');
+  const kurallar = getChecked('checks-kural');
+  const ciktilar = getChecked('checks-cikti');
+  if (!rol && !amac) return null;
+
+  let p = '';
+  if (name) p += `# ${name}\n\n`;
+  p += `Sen bir ${rol || 'öğretmen asistanı'} olarak çalışacaksın.\n\n`;
+  if (brans || sinif) {
+    p += `Hedef kitle: ${[brans, sinif].filter(Boolean).join(', ')} öğretmenleri\n\n`;
+  }
+  if (amac) p += `## Amaç\n${amac}\n\n`;
+  if (girdiler.length) {
+    p += '## Öğretmenden istemen gereken bilgiler\n';
+    girdiler.forEach((g, i) => p += `${i + 1}. ${g}\n`);
+    p += '\n';
+  }
+  if (kurallar.length) {
+    p += '## Çalışma kuralların\n';
+    kurallar.forEach(k => p += `- ${k}.\n`);
+    p += '\n';
+  }
+  if (ciktilar.length) {
+    p += '## Çıktı formatın\n';
+    ciktilar.forEach((c, i) => p += `${i + 1}. ${c}\n`);
+    p += '\n';
+  }
+  p += 'Şimdi öğretmenden gerekli bilgileri isteyerek başla.';
+  return p;
+}
+
+function calcScore() {
+  let s = 0;
+  if (document.getElementById('f-rol').value.trim()) s++;
+  if (document.getElementById('f-amac').value.trim()) s++;
+  if (getChecked('checks-girdi').length > 0) s++;
+  if (getChecked('checks-kural').length > 0) s++;
+  if (getChecked('checks-cikti').length > 0) s++;
+  if (document.getElementById('f-name').value.trim()) s++;
+  return Math.round((s / 6) * 100);
+}
+
+function updatePrompt() {
+  const p = buildPrompt();
+  const box = document.getElementById('preview-text');
+  if (p) {
+    box.textContent = p;
+    box.classList.remove('empty');
+  } else {
+    box.textContent = 'Formu doldurmaya başla,\nprompt burada belirecek…';
+    box.classList.add('empty');
+  }
+  const sc = calcScore();
+  document.getElementById('preview-score-pct').textContent = sc + '%';
+  const fill = document.getElementById('preview-fill');
+  fill.style.width = sc + '%';
+  fill.style.background = sc < 40 ? '#C94040' : sc < 70 ? '#E8A838' : '#1D8C62';
+  const labels = ['Temel bilgileri doldurun','Girdileri seçin','İyi bir başlangıç','Neredeyse hazır','Güçlü prompt!','Mükemmel!'];
+  document.getElementById('preview-score-label').textContent = labels[Math.min(Math.floor(sc / 20), 5)];
+}
+
+// ── KOPYALA ──────────────────────────────────────────────────────────────────
+function copyPrompt() {
+  const p = buildPrompt();
+  if (!p) { alert('Lütfen önce formu doldurun.'); return; }
+  navigator.clipboard.writeText(p).then(() => {
+    const t = document.getElementById('copy-toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  });
+}
+
+// ── LLM AÇ ───────────────────────────────────────────────────────────────────
+// Prompt panoya kopyalanır, ardından ilgili site yeni sekmede açılır.
+// Kullanıcı sayfaya yapıştırır (Ctrl+V / Cmd+V).
+function openLLM(which) {
+  const p = buildPrompt();
+  if (!p) { alert('Lütfen önce formu doldurun.'); return; }
+
+  const urls = {
+    claude:  'https://claude.ai/new',
+    chatgpt: 'https://chatgpt.com/',
+    gemini:  'https://gemini.google.com/app'
+  };
+
+  navigator.clipboard.writeText(p).then(() => {
+    const t = document.getElementById('copy-toast');
+    t.textContent = '✓ Kopyalandı! Sayfa açılınca Ctrl+V ile yapıştır.';
+    t.classList.add('show');
+    setTimeout(() => {
+      t.classList.remove('show');
+      t.textContent = '✓ Kopyalandı! Şimdi yapıştırabilirsin.';
+    }, 3500);
+    window.open(urls[which], '_blank', 'noopener');
+  });
+}
+
+// ── SIFIRLA ──────────────────────────────────────────────────────────────────
+function resetAll() {
+  if (!confirm('Tüm alanlar sıfırlanacak. Devam etmek istiyor musun?')) return;
+  ['f-name','f-brans','f-rol','f-amac'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-sinif').value = '';
+  ['checks-girdi','checks-kural','checks-cikti'].forEach(cid => {
+    document.querySelectorAll('#' + cid + ' input[type="checkbox"]').forEach(inp => {
+      inp.checked = false;
+      syncCheck(inp);
+    });
+  });
+  document.getElementById('tpl-tag-wrap').innerHTML = '';
+  document.querySelectorAll('.tpl-card').forEach(b => b.classList.remove('selected'));
+  updatePrompt();
+  goStep(0);
+}
+
+// ── BAŞLAT ───────────────────────────────────────────────────────────────────
+renderTemplates();
+buildCheckboxes('checks-girdi', GIRDI_SECENEKLERI);
+buildCheckboxes('checks-kural', KURAL_SECENEKLERI);
+buildCheckboxes('checks-cikti', CIKTI_SECENEKLERI);
+updatePrompt();
+</script>
+
+</body>
+</html>
